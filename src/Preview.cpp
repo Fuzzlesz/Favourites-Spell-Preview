@@ -79,6 +79,23 @@ namespace Preview
 			static inline REL::Relocation<decltype(AdvanceMovie)> _AdvanceMovie;
 		};
 
+		struct PlayerUpdateHook
+		{
+			static void Update(RE::PlayerCharacter* a_this, float a_delta)
+			{
+				_Update(a_this, a_delta);
+				SpellHand::SweepClosed();
+			}
+
+			static void Install()
+			{
+				REL::Relocation<std::uintptr_t> vtbl{ RE::PlayerCharacter::VTABLE[0] };
+				_Update = vtbl.write_vfunc(0xAD, Update);
+			}
+
+			static inline REL::Relocation<decltype(Update)> _Update;
+		};
+
 		// the game doesn't tell the player's animation graph about an equip while paused, so the hands wouldn't change till the menu closed.
 		// let through while the menu's open, as the hands animate here. found by Menu Studio
 		struct EquipNotifyHook
@@ -103,6 +120,7 @@ namespace Preview
 	{
 		AdvanceMovieHook::Install();
 		EquipNotifyHook::Install();
+		PlayerUpdateHook::Install();
 		listener = FUCK::MenuEventListener([](const char* menuName, bool opening) {
 			if (!menuName || menuName != RE::FavoritesMenu::MENU_NAME) {
 				return;

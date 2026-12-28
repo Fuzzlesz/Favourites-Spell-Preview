@@ -234,22 +234,6 @@ namespace SpellHand
 			std::erase_if(strays, [](Stray& stray) { return --stray.frames <= 0; });
 		}
 
-		// swept each frame till there's nothing left to watch for, as the menu's own updates stop with it
-		void SweepLater()
-		{
-			SKSE::GetTaskInterface()->AddTask([] {
-				// the menu's open again, which sweeps in step with its own art. swept between, a new art's just applied would be taken
-				// for a stray before it's found as its own
-				if (!closed) {
-					return;
-				}
-				Sweep();
-				if (!strays.empty()) {
-					SweepLater();
-				}
-			});
-		}
-
 		// a stopped spell's light, kept on till the next one's is, so the hand doesn't go dark between them while its art loads
 		struct Fading
 		{
@@ -548,11 +532,17 @@ namespace SpellHand
 		Restore(true, true);
 		Charge(false);
 		closed = true;
-		SweepLater();
 		shownSpell   = nullptr;
 		shownRight   = false;
 		shownLeft    = false;
 		keptSpell[0] = nullptr;
 		keptSpell[1] = nullptr;
+	}
+
+	void SweepClosed()
+	{
+		if (closed) {
+			Sweep();
+		}
 	}
 }
