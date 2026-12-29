@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.21)
 
 set(NAME "FavouritesSpellPreview" CACHE STRING "")
-set(VERSION 1.0.0)
+set(VERSION 1.0.1)
 
 # ---- Project ----
 
